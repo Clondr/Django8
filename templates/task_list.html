@@ -1,0 +1,8 @@
+{% for task in tasks %}
+    <p>{{ task.title }}</p>
+    <p>{{ task.status }}</p>
+    <p>{{ task.description }}</p>
+    <p>{{ task.due_date }}</p>
+    <p>{{ task.priority }}</p>
+    <p>{{ task.creator }}</p>
+{% endfor %}
