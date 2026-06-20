@@ -1,0 +1,13 @@
+<h2>
+    <p>{{ task.title }}</p>
+    <p>{{ task.description }}</p>
+    <p>{{ task.status }}</p>
+    <p>{{ task.description }}</p>
+    <p>{{ task.due_date }}</p>
+    <p>{{ task.priority }}</p>
+    <p>{{ task.creator }}</p>
+    {% if task.creator == request.user %}
+        <a href="{% url 'task-update' task.pk %}">Update Task</a>
+        <a href="{% url 'task-delete' task.pk %}">Delete Task</a>
+    {% endif %}
+</h2>
