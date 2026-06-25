@@ -1,8 +1,43 @@
+<!DOCTYPE html>
+{% load static %}
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
 <a href="{% url 'task-create'%}">Додати завдання</a>
-{% for task in tasks %}
-    <p>{{ task.title }}</p>
-    <p>{{ task.status }}</p>
-    <p>{{ task.priority }}</p>
-    <p>{{ task.creator }}</p>
-    <a href="{% url 'task-detail' task.pk %}">View Details</a>
-{% endfor %}
+{% if user.is_authenticated %}
+    <p>Ви увійшли як {{ user.username }}</p>
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">Вийти</button>
+    </form>
+{% else %}
+    <p>Ви не увійшли</p>
+    <a href="{% url 'login' %}">Увійти</a>
+{% endif %}
+
+
+<form method="GET" action="{% url 'task-list' %}">
+    <input class="form-control" type="text" name="status" placeholder="Пошук за статусом" value="{{ request.GET.status }}">
+    <button class="btn btn-primary" type="submit">Пошук</button>
+</form>
+<form method="GET" action="{% url 'task-list' %}">
+    <input class="form-control" type="text" name="description" placeholder="Пошук за описом" value="{{ request.GET.description }}">
+    <button class="btn btn-primary" type="submit">Пошук</button>
+</form>
+
+<div class="task-list">
+    <h2>Список завдань</h2>
+    {% if tasks %}
+        <ul class="list-group">
+            {% for task in tasks %}
+                <li class="list-group-item">
+                    <h3>{{ task.title }}</h3>
+                    <p>{{ task.description }}</p>
+                    <p>Статус: {{ task.status }}</p>
+                    <p>Пріоритет: {{ task.priority }}</p>
+                    <p>Автор: {{ task.creator }}</p>
+                    <a href="{% url 'task-detail' task.pk %}">Деталі</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Завдань не знайдено.</p>
+    {% endif %}
