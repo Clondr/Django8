@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from tasks import models
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from .forms import TaskForm
+from .forms import TaskForm, CommentForm
 from django.urls import reverse_lazy
 from .mixins import UserIsOwnerMixin, LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
@@ -32,6 +32,29 @@ class TaskDetailView(DetailView):
     model = models.Task
     context_object_name = 'task'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['comment_form'] = CommentForm()
+        return context
+    
+    def post(self, request, *args, **kwargs):
+        comment_form = CommentForm(request.POST)
+        if comment_form.is_valid():
+            comment = comment_form.save(commit=False)
+            comment.creator = request.user
+            comment.task = self.get_object()
+            comment.save()
+            return redirect('task-detail', pk=comment.task.pk)
+
+class CommentUpdateView(LoginRequiredMixin, UpdateView):
+    model = models.Comment
+    fields = ['text',]
+    template_name = 'tasks/edit_comment.html'
+
+    def get_success_url(self):
+        return reverse_lazy('task-detail', kwargs={'pk': self.object.task.pk})
+
+
 class TaskCreateView(LoginRequiredMixin, CreateView):
     model = models.Task
     form_class = TaskForm
@@ -61,3 +84,4 @@ def logout(request):
 
 def home(request):
     return render(request, 'tasks/home.html')
+

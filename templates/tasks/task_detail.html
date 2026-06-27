@@ -1,15 +1,35 @@
 <!DOCTYPE html>
 {% load static %}
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+<head></head>
 
-<h2>
-    <p class="form-control">{{ task.title }}</p>
-    <p class="form-control">{{ task.description }}</p>
-    <p class="form-control">{{ task.status }}</p>
-    <p class="form-control">{{ task.due_date }}</p>
-    <p class="form-control">{{ task.priority }}</p>
-    <p class="form-control">{{ task.creator }}</p>
+<div>
+    <h1>{{ task.title }}</h1>
+    <p>{{ task.description }}</p>
+    <p>{{ task.status }}</p>
+    <p>{{ task.due_date }}</p>
+    <p>{{ task.priority }}</p>
+    <p>{{ task.creator }}</p>
     {% if task.creator == request.user %}
         <a href="{% url 'task-update' task.pk %}">Update Task</a>|<a href="{% url 'task-delete' task.pk %}">Delete Task</a>
     {% endif %}
-</h2>
+</div>
+
+<div>
+    <h2>Коментарі</h2>
+    {% for comment in task.comments.all %}
+        <p>{{ comment.text }}</p>
+        <small>{{ comment.creator.username }}</small>
+        <small>{{ comment.created_at }}</small>
+        <a href="{% url 'edit-comment' comment.pk %}">Змінити</a>
+
+    {% empty %}
+        <h3>Коментарів немає</h3>
+    {% endfor %}
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    {{ comment_form.as_p }}
+    <button type="submit">Додати коментарій</button>
+</form>
